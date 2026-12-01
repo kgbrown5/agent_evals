@@ -1,6 +1,7 @@
 .PHONY: setup check test clean agent oracle baseline
 
 AGENTS_PROJECT ?= ../590_agents
+HARBOR_ADAPTERS ?= ../harbor-adapters
 AGENT ?= krisj_starter
 TASKS ?=
 MODEL ?=
@@ -42,3 +43,13 @@ oracle:
 # The unmodified task should earn a reward of 0.
 baseline:
 	uv run --locked harbor run --path tasks $(TASK_FLAGS) --agent nop --env docker $(ARGS)
+
+# Generate the committed SWE-bench Verified 100 selection from the official adapter.
+swebench-generate:
+	uv run python scripts/generate_swebench_tasks.py --adapters-project "$(HARBOR_ADAPTERS)"
+
+# Run all generated SWE-bench tasks, or pass N_TASKS for a smoke run.
+swebench-agent:
+	uv run python scripts/run_swebench.py --agent "$(AGENT)" --package-path "$(AGENTS_PROJECT)" \
+		$(if $(ENV_FILE),--env-file "$(ENV_FILE)",) $(if $(MODEL),--model "$(MODEL)",) \
+		$(if $(N_TASKS),--n-tasks "$(N_TASKS)",) $(ARGS)

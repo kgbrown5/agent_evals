@@ -49,6 +49,33 @@ all tasks. See [Harbor job configuration](https://docs.harborframework.com/jobs/
 Start with [Running your agent against evals](docs/running-agents.md) for single-task
 and full-suite commands, then inspect results and logs in Harbor's UI.
 
+## Run SWE-bench Verified 100
+
+The committed selection in `benchmarks/swebench-verified-100.json` is a
+repository-stratified 100-task sample with seed 590. It is not an official
+SWE-bench split. Report scores as **SWE-bench Verified 100 (COMP 590, seed 590)**.
+Generated Harbor task directories are local, ignored output. Generate them from
+the sibling `harbor-adapters` checkout and run a five-task smoke evaluation with:
+
+```powershell
+make swebench-generate
+make swebench-agent AGENT=lucasdmo_makenomist ENV_FILE=../590_agents/.env N_TASKS=5
+```
+
+The scripts also run directly on Windows when GNU Make is unavailable:
+
+```powershell
+uv run python scripts/generate_swebench_tasks.py
+uv run python scripts/run_swebench.py --agent lucasdmo_makenomist `
+  --env-file ../590_agents/.env --n-tasks 5
+```
+
+Omit `--n-tasks` for all 100 tasks. The runner uses the local generic Harbor
+adapter and defaults to `../590_agents`; specify `--model openai/YOUR_DEPLOYMENT`
+to override the model configured in the agent environment. Set
+`--docker-platform linux/amd64` only on a host that needs x86_64 emulation.
+Results are written to `jobs/` and can be opened with `uv run --locked harbor view jobs`.
+
 The sibling project registers implementations under the shared `agents590` CLI.
 Check it out alongside this repository, or set `AGENTS_PROJECT` to its local path.
 Inspect them with `uv run --project ../590_agents agents590 --list`.

@@ -14,5 +14,6 @@ build/
 .env.*
 !.env.example
 jobs/
+datasets/swebench-verified-100/
 .harbor/
 .DS_Store

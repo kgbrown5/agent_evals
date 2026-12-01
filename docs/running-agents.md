@@ -111,3 +111,32 @@ which deletes `jobs/`.
 
 See Harbor's [viewer guide](https://docs.harborframework.com/results/view-job-results)
 for more UI details.
+
+## Run SWE-bench Verified 100
+
+This benchmark uses the exact task IDs committed in
+[`benchmarks/swebench-verified-100.json`](../benchmarks/swebench-verified-100.json).
+It is a repository-stratified sample selected with seed 590, not an official
+SWE-bench split; report results as **SWE-bench Verified 100 (COMP 590, seed 590)**.
+The generated Harbor task directories are ignored by Git and can be recreated
+from the local `harbor-adapters` checkout:
+
+```powershell
+make swebench-generate
+make swebench-agent AGENT=lucasdmo_makenomist ENV_FILE=../590_agents/.env N_TASKS=5
+```
+
+If GNU Make is unavailable, run the same workflow directly:
+
+```powershell
+uv run python scripts/generate_swebench_tasks.py
+uv run python scripts/run_swebench.py --agent lucasdmo_makenomist `
+  --env-file ../590_agents/.env --n-tasks 5
+```
+
+Omit `N_TASKS` / `--n-tasks` for the full 100-task run. The default agent
+package is `../590_agents`; override with `--package-path` if your checkout is
+elsewhere. Use `--model openai/YOUR_DEPLOYMENT` to override its configured model.
+On Apple Silicon, add `--docker-platform linux/amd64`. To resume after Docker
+image failures, use Harbor's `uv run --locked harbor job resume --job-path jobs/<job>`
+from this repository; completed trials remain in the job.
