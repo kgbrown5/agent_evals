@@ -123,20 +123,40 @@ from the local `harbor-adapters` checkout:
 
 ```powershell
 make swebench-generate
-make swebench-agent AGENT=lucasdmo_makenomist ENV_FILE=../590_agents/.env N_TASKS=5
+# All SWEBench Tasks
+make swebench-agent AGENT=sgopal_agent ENV_FILE=../590_agents/.env
+# Random set of 5 SWEBench tasks
+make swebench-agent AGENT=sgopal_agent ENV_FILE=../590_agents/.env N_TASKS=5 SEED=590
+# SWEBench by difficulty
+make swebench-easy AGENT=sgopal_agent ENV_FILE=../590_agents/.env
+make swebench-medium AGENT=sgopal_agent ENV_FILE=../590_agents/.env
+make swebench-hard AGENT=sgopal_agent ENV_FILE=../590_agents/.env
+# Class eval tasks
+make handwritten-agent AGENT=sgopal_agent ENV_FILE=../590_agents/.env
 ```
 
 If GNU Make is unavailable, run the same workflow directly:
 
 ```powershell
 uv run python scripts/generate_swebench_tasks.py
-uv run python scripts/run_swebench.py --agent lucasdmo_makenomist `
-  --env-file ../590_agents/.env --n-tasks 5
+uv run python scripts/run_swebench.py --agent sgopal_agent --env-file ../590_agents/.env
+uv run python scripts/run_swebench.py --agent sgopal_agent `
+  --env-file ../590_agents/.env --n-tasks 5 --seed 590
+uv run python scripts/run_swebench.py --agent sgopal_agent `
+  --env-file ../590_agents/.env --difficulty easy
+uv run python scripts/run_swebench.py --source handwritten --agent sgopal_agent `
+  --env-file ../590_agents/.env
 ```
 
-Omit `N_TASKS` / `--n-tasks` for the full 100-task run. The default agent
-package is `../590_agents`; override with `--package-path` if your checkout is
-elsewhere. Use `--model openai/YOUR_DEPLOYMENT` to override its configured model.
-On Apple Silicon, add `--docker-platform linux/amd64`. To resume after Docker
-image failures, use Harbor's `uv run --locked harbor job resume --job-path jobs/<job>`
+Omit `N_TASKS` / `--n-tasks` for every task in the chosen source/group. Random
+samples print their chosen task IDs; `SEED` / `--seed` defaults to 590 for a
+repeatable sample. Difficulty is based initially on the adapter's estimated fix
+time (`<15 min fix` = easy, `15 min - 1 hour` = medium, `1-4 hours` = hard) and
+is editable in [`benchmarks/swebench-difficulty.json`](../benchmarks/swebench-difficulty.json).
+The starting groups contain 40 easy, 58 medium, and 2 hard tasks. `handwritten-agent`
+runs all current tasks under `tasks/`. The default agent package is `../590_agents`;
+override with `--package-path` if your checkout is elsewhere. Use
+`--model openai/YOUR_DEPLOYMENT` to override its configured model. On Apple
+Silicon, add `--docker-platform linux/amd64`. To resume after Docker image
+failures, use Harbor's `uv run --locked harbor job resume --job-path jobs/<job>`
 from this repository; completed trials remain in the job.

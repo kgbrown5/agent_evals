@@ -59,22 +59,44 @@ the sibling `harbor-adapters` checkout and run a five-task smoke evaluation with
 
 ```powershell
 make swebench-generate
-make swebench-agent AGENT=lucasdmo_makenomist ENV_FILE=../590_agents/.env N_TASKS=5
+# All SWEBench Tasks
+make swebench-agent AGENT=sgopal_agent ENV_FILE=../590_agents/.env
+# Random set of 5 SWEBench tasks
+make swebench-agent AGENT=sgopal_agent ENV_FILE=../590_agents/.env N_TASKS=5 SEED=590
+# SWEBench by difficulty
+make swebench-easy AGENT=sgopal_agent ENV_FILE=../590_agents/.env
+make swebench-medium AGENT=sgopal_agent ENV_FILE=../590_agents/.env
+make swebench-hard AGENT=sgopal_agent ENV_FILE=../590_agents/.env
+# Class eval tasks
+make handwritten-agent AGENT=sgopal_agent ENV_FILE=../590_agents/.env
 ```
 
 The scripts also run directly on Windows when GNU Make is unavailable:
 
 ```powershell
 uv run python scripts/generate_swebench_tasks.py
-uv run python scripts/run_swebench.py --agent lucasdmo_makenomist `
-  --env-file ../590_agents/.env --n-tasks 5
+uv run python scripts/run_swebench.py --agent sgopal_agent --env-file ../590_agents/.env
+uv run python scripts/run_swebench.py --agent sgopal_agent `
+  --env-file ../590_agents/.env --n-tasks 5 --seed 590
+uv run python scripts/run_swebench.py --agent sgopal_agent `
+  --env-file ../590_agents/.env --difficulty easy
+uv run python scripts/run_swebench.py --source handwritten --agent sgopal_agent `
+  --env-file ../590_agents/.env
 ```
 
-Omit `--n-tasks` for all 100 tasks. The runner uses the local generic Harbor
-adapter and defaults to `../590_agents`; specify `--model openai/YOUR_DEPLOYMENT`
-to override the model configured in the agent environment. Set
-`--docker-platform linux/amd64` only on a host that needs x86_64 emulation.
-Results are written to `jobs/` and can be opened with `uv run --locked harbor view jobs`.
+The default is all 100 SWE-bench tasks. `--n-tasks` takes a seeded random sample
+from the selected source/group; the chosen task IDs are printed before launch.
+`--seed` defaults to 590, so repeating a sample with the same group, count, and
+seed selects the same tasks. Difficulty groups use the adapter's estimated fix
+time: `<15 min fix` → easy (40 tasks), `15 min - 1 hour` → medium (58), and
+`1-4 hours` → hard (2). You can edit the task ID lists in
+[`benchmarks/swebench-difficulty.json`](benchmarks/swebench-difficulty.json) to
+set your own categories. `handwritten-agent` runs every task under `tasks/`
+(currently 37). The runner defaults to `../590_agents`; specify
+`--model openai/YOUR_DEPLOYMENT` to override the model configured in the agent
+environment. Set `--docker-platform linux/amd64` only on a host that needs x86_64
+emulation. Results are written to `jobs/` and can be opened with
+`uv run --locked harbor view jobs`.
 
 The sibling project registers implementations under the shared `agents590` CLI.
 Check it out alongside this repository, or set `AGENTS_PROJECT` to its local path.

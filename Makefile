@@ -1,4 +1,4 @@
-.PHONY: setup check test clean agent oracle baseline
+.PHONY: setup check test clean agent oracle baseline swebench-generate swebench-agent swebench-easy swebench-medium swebench-hard handwritten-agent
 
 AGENTS_PROJECT ?= ../590_agents
 HARBOR_ADAPTERS ?= ../harbor-adapters
@@ -6,6 +6,10 @@ AGENT ?= krisj_starter
 TASKS ?=
 MODEL ?=
 ENV_FILE ?=
+N_TASKS ?=
+SEED ?= 590
+DIFFICULTY ?=
+SOURCE ?= swebench
 ARGS ?=
 
 TASK_FLAGS = $(foreach task,$(TASKS),--include-task-name "$(task)")
@@ -48,8 +52,21 @@ baseline:
 swebench-generate:
 	uv run python scripts/generate_swebench_tasks.py --adapters-project "$(HARBOR_ADAPTERS)"
 
-# Run all generated SWE-bench tasks, or pass N_TASKS for a smoke run.
+# Run all SWE-bench tasks, a difficulty group, or a seeded random subset.
 swebench-agent:
-	uv run python scripts/run_swebench.py --agent "$(AGENT)" --package-path "$(AGENTS_PROJECT)" \
+	uv run python scripts/run_swebench.py --source "$(SOURCE)" --agent "$(AGENT)" --package-path "$(AGENTS_PROJECT)" \
 		$(if $(ENV_FILE),--env-file "$(ENV_FILE)",) $(if $(MODEL),--model "$(MODEL)",) \
-		$(if $(N_TASKS),--n-tasks "$(N_TASKS)",) $(ARGS)
+		$(if $(DIFFICULTY),--difficulty "$(DIFFICULTY)",) \
+		$(if $(N_TASKS),--n-tasks "$(N_TASKS)",) --seed "$(SEED)" $(ARGS)
+
+swebench-easy:
+	$(MAKE) swebench-agent DIFFICULTY=easy
+
+swebench-medium:
+	$(MAKE) swebench-agent DIFFICULTY=medium
+
+swebench-hard:
+	$(MAKE) swebench-agent DIFFICULTY=hard
+
+handwritten-agent:
+	$(MAKE) swebench-agent SOURCE=handwritten DIFFICULTY=
