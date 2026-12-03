@@ -160,3 +160,10 @@ override with `--package-path` if your checkout is elsewhere. Use
 Silicon, add `--docker-platform linux/amd64`. To resume after Docker image
 failures, use Harbor's `uv run --locked harbor job resume --job-path jobs/<job>`
 from this repository; completed trials remain in the job.
+
+To continue an interrupted run, pass its existing job directory to the resume
+target. It keeps completed trials and retries work left in that job:
+
+```powershell
+make swebench-resume JOB_PATH=jobs/2026-12-02__11-44-34
+```

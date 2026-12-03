@@ -63,7 +63,31 @@ def main() -> None:
     parser.add_argument(
         "--print-config", action="store_true", help="Preview Harbor config without running trials"
     )
+    parser.add_argument("--resume-job", type=Path, help="Resume an existing Harbor job directory")
     args = parser.parse_args()
+
+    environment = os.environ.copy()
+    environment["PYTHONUTF8"] = "1"
+    if args.resume_job:
+        job_path = args.resume_job.expanduser().resolve()
+        if not (job_path / "config.json").is_file():
+            parser.error(f"Harbor job config not found in {job_path}")
+        print(f"Resuming Harbor job at {job_path}")
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "harbor.cli.main",
+                "job",
+                "resume",
+                "--job-path",
+                str(job_path),
+            ],
+            cwd=PROJECT_ROOT,
+            env=environment,
+            check=True,
+        )
+        return
 
     if args.source == "handwritten" and args.difficulty:
         parser.error("--difficulty applies only to the swebench source")
@@ -138,7 +162,8 @@ def main() -> None:
     print(f"Running {len(selected_names)} {group_label} task(s); sample seed={args.seed}")
     if args.n_tasks is not None:
         print("Selected tasks: " + ", ".join(selected_names))
-    environment = os.environ.copy()
+    # Generated SWE-bench issue descriptions are UTF-8. Without UTF-8 mode,
+    # Python on Windows may decode them as cp1252 while Harbor loads tasks.
     if args.docker_platform:
         environment["DOCKER_DEFAULT_PLATFORM"] = args.docker_platform
     subprocess.run(command, cwd=PROJECT_ROOT, env=environment, check=True)

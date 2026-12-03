@@ -1,4 +1,4 @@
-.PHONY: setup check test clean agent oracle baseline swebench-generate swebench-agent swebench-easy swebench-medium swebench-hard handwritten-agent
+.PHONY: setup check test clean agent oracle baseline swebench-generate swebench-agent swebench-easy swebench-medium swebench-hard handwritten-agent swebench-resume
 
 AGENTS_PROJECT ?= ../590_agents
 HARBOR_ADAPTERS ?= ../harbor-adapters
@@ -10,6 +10,7 @@ N_TASKS ?=
 SEED ?= 590
 DIFFICULTY ?=
 SOURCE ?= swebench
+JOB_PATH ?=
 ARGS ?=
 
 TASK_FLAGS = $(foreach task,$(TASKS),--include-task-name "$(task)")
@@ -53,20 +54,26 @@ swebench-generate:
 	uv run python scripts/generate_swebench_tasks.py --adapters-project "$(HARBOR_ADAPTERS)"
 
 # Run all SWE-bench tasks, a difficulty group, or a seeded random subset.
+SWEBENCH_COMMON_ARGS = --agent "$(AGENT)" --package-path "$(AGENTS_PROJECT)" \
+	$(if $(ENV_FILE),--env-file "$(ENV_FILE)",) $(if $(MODEL),--model "$(MODEL)",) \
+	$(if $(N_TASKS),--n-tasks "$(N_TASKS)",) --seed "$(SEED)" $(ARGS)
+
 swebench-agent:
-	uv run python scripts/run_swebench.py --source "$(SOURCE)" --agent "$(AGENT)" --package-path "$(AGENTS_PROJECT)" \
-		$(if $(ENV_FILE),--env-file "$(ENV_FILE)",) $(if $(MODEL),--model "$(MODEL)",) \
-		$(if $(DIFFICULTY),--difficulty "$(DIFFICULTY)",) \
-		$(if $(N_TASKS),--n-tasks "$(N_TASKS)",) --seed "$(SEED)" $(ARGS)
+	uv run python scripts/run_swebench.py --source "$(SOURCE)" $(SWEBENCH_COMMON_ARGS) \
+		$(if $(DIFFICULTY),--difficulty "$(DIFFICULTY)",)
 
 swebench-easy:
-	$(MAKE) swebench-agent DIFFICULTY=easy
+	uv run python scripts/run_swebench.py --source swebench $(SWEBENCH_COMMON_ARGS) --difficulty easy
 
 swebench-medium:
-	$(MAKE) swebench-agent DIFFICULTY=medium
+	uv run python scripts/run_swebench.py --source swebench $(SWEBENCH_COMMON_ARGS) --difficulty medium
 
 swebench-hard:
-	$(MAKE) swebench-agent DIFFICULTY=hard
+	uv run python scripts/run_swebench.py --source swebench $(SWEBENCH_COMMON_ARGS) --difficulty hard
 
 handwritten-agent:
-	$(MAKE) swebench-agent SOURCE=handwritten DIFFICULTY=
+	uv run python scripts/run_swebench.py --source handwritten $(SWEBENCH_COMMON_ARGS)
+
+# Resume unfinished trials in an existing Harbor job.
+swebench-resume:
+	uv run python scripts/run_swebench.py --resume-job "$(JOB_PATH)"
