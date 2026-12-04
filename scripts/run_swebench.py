@@ -93,8 +93,7 @@ def main() -> None:
     names = available_task_names(task_dir)
     if not names:
         parser.error(
-            "SWE-bench task folders are missing; run `make swebench-generate` first "
-            f"({task_dir})"
+            f"SWE-bench task folders are missing; run `make swebench-generate` first ({task_dir})"
         )
 
     if args.difficulty:
