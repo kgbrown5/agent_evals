@@ -75,5 +75,5 @@ For a concise comparison, make one task-level table per difficulty, with columns
 
 - [Evaluation repository README](../README.md) for setup, Harbor task behavior, score semantics, job viewing, and the distinction between handwritten tasks and the SWE-bench benchmark.
 - [Running agents](running-agents.md) for the local adapter, model/environment configuration, and reviewing Harbor logs and trajectories.
-- [`590_agents` README](../../590_agents/README.md) for the shared CLI, agent registration, provider setup, and credential handling.
+- [`590_agents` README](https://github.com/sgopal08/590_agents/blob/main/README.md) for the shared CLI, agent registration, provider setup, and credential handling.
 - [SWE-bench Verified 100 selection](../benchmarks/swebench-verified-100.json) for the committed 100-task sample and its documented COMP 590 seed.
