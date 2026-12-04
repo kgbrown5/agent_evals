@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_ADAPTERS = PROJECT_ROOT.parent / "harbor-adapters"
+DEFAULT_ADAPTERS = PROJECT_ROOT.parent / "harbor_adapters"
 MANIFEST_PATH = PROJECT_ROOT / "benchmarks" / "swebench-verified-100.json"
 OUTPUT_PATH = PROJECT_ROOT / "datasets" / "swebench-verified-100"
 

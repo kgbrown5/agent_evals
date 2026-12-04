@@ -1,7 +1,7 @@
-.PHONY: setup check test clean agent oracle baseline swebench-generate swebench-agent swebench-easy swebench-medium swebench-hard handwritten-agent swebench-resume
+.PHONY: setup check test clean agent oracle baseline swebench-generate swebench-agent swebench-easy swebench-medium swebench-hard swebench-resume
 
 AGENTS_PROJECT ?= ../590_agents
-HARBOR_ADAPTERS ?= ../harbor-adapters
+HARBOR_ADAPTERS ?= ../harbor_adapters
 AGENT ?= krisj_starter
 TASKS ?=
 MODEL ?=
@@ -9,7 +9,6 @@ ENV_FILE ?=
 N_TASKS ?=
 SEED ?= 590
 DIFFICULTY ?=
-SOURCE ?= swebench
 JOB_PATH ?=
 ARGS ?=
 
@@ -59,20 +58,17 @@ SWEBENCH_COMMON_ARGS = --agent "$(AGENT)" --package-path "$(AGENTS_PROJECT)" \
 	$(if $(N_TASKS),--n-tasks "$(N_TASKS)",) --seed "$(SEED)" $(ARGS)
 
 swebench-agent:
-	uv run python scripts/run_swebench.py --source "$(SOURCE)" $(SWEBENCH_COMMON_ARGS) \
+	uv run python scripts/run_swebench.py $(SWEBENCH_COMMON_ARGS) \
 		$(if $(DIFFICULTY),--difficulty "$(DIFFICULTY)",)
 
 swebench-easy:
-	uv run python scripts/run_swebench.py --source swebench $(SWEBENCH_COMMON_ARGS) --difficulty easy
+	uv run python scripts/run_swebench.py $(SWEBENCH_COMMON_ARGS) --difficulty easy
 
 swebench-medium:
-	uv run python scripts/run_swebench.py --source swebench $(SWEBENCH_COMMON_ARGS) --difficulty medium
+	uv run python scripts/run_swebench.py $(SWEBENCH_COMMON_ARGS) --difficulty medium
 
 swebench-hard:
-	uv run python scripts/run_swebench.py --source swebench $(SWEBENCH_COMMON_ARGS) --difficulty hard
-
-handwritten-agent:
-	uv run python scripts/run_swebench.py --source handwritten $(SWEBENCH_COMMON_ARGS)
+	uv run python scripts/run_swebench.py $(SWEBENCH_COMMON_ARGS) --difficulty hard
 
 # Resume unfinished trials in an existing Harbor job.
 swebench-resume:

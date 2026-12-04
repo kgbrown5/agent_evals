@@ -54,10 +54,68 @@ path. A **trial** is one task/agent attempt. Our tasks award **1** for success
 and **0** for a failed verifier. Exceptions indicate an execution or setup
 problem and should be investigated separately from the reward.
 
+## Run SWE-bench Verified 100
+
+This benchmark uses the exact task IDs committed in
+[`benchmarks/swebench-verified-100.json`](../benchmarks/swebench-verified-100.json).
+It is a repository-stratified sample selected with seed 590, not an official
+SWE-bench split; report results as **SWE-bench Verified 100 (COMP 590, seed 590)**.
+The generated Harbor task directories are ignored by Git. If you have not cloned
+the adapter yet, run this from the `comp590/` directory that contains
+`agent_evals/` and `590_agents/`:
+
+```sh
+git clone https://github.com/harbor-framework/adapters.git harbor_adapters
+```
+
+Then return to `agent_evals/` and generate the committed 100-task selection:
+
+```powershell
+make swebench-generate
+# All SWEBench Tasks
+make swebench-agent AGENT=sgopal_agent ENV_FILE=../590_agents/.env
+# Random set of 5 SWEBench tasks
+make swebench-agent AGENT=sgopal_agent ENV_FILE=../590_agents/.env N_TASKS=5 SEED=590
+# SWEBench by difficulty
+make swebench-easy AGENT=sgopal_agent ENV_FILE=../590_agents/.env
+make swebench-medium AGENT=sgopal_agent ENV_FILE=../590_agents/.env
+make swebench-hard AGENT=sgopal_agent ENV_FILE=../590_agents/.env
+```
+
+If GNU Make is unavailable, run the same workflow directly:
+
+```powershell
+uv run python scripts/generate_swebench_tasks.py
+uv run python scripts/run_swebench.py --agent sgopal_agent --env-file ../590_agents/.env
+uv run python scripts/run_swebench.py --agent sgopal_agent `
+  --env-file ../590_agents/.env --n-tasks 5 --seed 590
+uv run python scripts/run_swebench.py --agent sgopal_agent `
+  --env-file ../590_agents/.env --difficulty easy
+```
+
+Omit `N_TASKS` / `--n-tasks` to run every task in the selected difficulty group or all 100 tasks. Random
+samples print their chosen task IDs; `SEED` / `--seed` defaults to 590 for a
+repeatable sample. Difficulty is based initially on the adapter's estimated fix
+time (`<15 min fix` = easy, `15 min - 1 hour` = medium, `1-4 hours` = hard) and
+is editable in [`benchmarks/swebench-difficulty.json`](../benchmarks/swebench-difficulty.json).
+The starting groups contain 40 easy, 58 medium, and 2 hard tasks. The default agent package is `../590_agents`;
+override with `--package-path` if your checkout is elsewhere. Use
+`--model openai/YOUR_DEPLOYMENT` to override its configured model. On Apple
+Silicon, add `--docker-platform linux/amd64`. To resume after Docker image
+failures, use Harbor's `uv run --locked harbor job resume --job-path jobs/<job>`
+from this repository; completed trials remain in the job.
+
+To continue an interrupted run, pass its existing job directory to the resume
+target. It keeps completed trials and retries work left in that job:
+
+```powershell
+make swebench-resume JOB_PATH=jobs/2026-12-02__11-44-34
+```
+
 ## Review results in Harbor's UI
 
 ```sh
-uv run --locked harbor view jobs
+uv run harbor view jobs
 ```
 
 Open the URL printed in the terminal, usually <http://127.0.0.1:8080>. Keep that
@@ -75,7 +133,7 @@ command running while you browse; press Ctrl+C to stop it.
    [ATIF format](https://docs.harborframework.com/agents/atif).
 
 The local CLI adapter sets `AGENTS590_LOG_DIR` to the sandbox agent log directory.
-Agents using `agents590.run_log.RunLog` (including `lukeb23`) write `events.jsonl`.
+Agents using `agents590.run_log.RunLog` write `events.jsonl`.
 The adapter also sets `AGENTS590_ATIF_PATH` to `/logs/agent/trajectory.json` for
 agents that write ATIF directly. After Harbor collects the logs, the adapter uses
 an existing valid ATIF trajectory or converts the event journal when needed, then
@@ -85,13 +143,6 @@ The **Trajectory** tab shows model text, tool arguments/results, and
 custom notes. The **Agent** tab provides the raw journal and, on successful CLI
 exit, captured stdout/stderr. Failed runs retain their event journal and error
 entries; the trial exception contains the process failure.
-
-Run Luke's two tasks and inspect their logs:
-
-```sh
-make agent AGENT=lukeb23 TASKS='lukeb23_*' ENV_FILE=../590_agents/.env
-uv run --locked harbor view jobs
-```
 
 Add a custom note inside the agent's `run()` with
 `run_log.note("Starting verification", check="syntax")`. It becomes a system
@@ -111,59 +162,3 @@ which deletes `jobs/`.
 
 See Harbor's [viewer guide](https://docs.harborframework.com/results/view-job-results)
 for more UI details.
-
-## Run SWE-bench Verified 100
-
-This benchmark uses the exact task IDs committed in
-[`benchmarks/swebench-verified-100.json`](../benchmarks/swebench-verified-100.json).
-It is a repository-stratified sample selected with seed 590, not an official
-SWE-bench split; report results as **SWE-bench Verified 100 (COMP 590, seed 590)**.
-The generated Harbor task directories are ignored by Git and can be recreated
-from the local `harbor-adapters` checkout:
-
-```powershell
-make swebench-generate
-# All SWEBench Tasks
-make swebench-agent AGENT=sgopal_agent ENV_FILE=../590_agents/.env
-# Random set of 5 SWEBench tasks
-make swebench-agent AGENT=sgopal_agent ENV_FILE=../590_agents/.env N_TASKS=5 SEED=590
-# SWEBench by difficulty
-make swebench-easy AGENT=sgopal_agent ENV_FILE=../590_agents/.env
-make swebench-medium AGENT=sgopal_agent ENV_FILE=../590_agents/.env
-make swebench-hard AGENT=sgopal_agent ENV_FILE=../590_agents/.env
-# Class eval tasks
-make handwritten-agent AGENT=sgopal_agent ENV_FILE=../590_agents/.env
-```
-
-If GNU Make is unavailable, run the same workflow directly:
-
-```powershell
-uv run python scripts/generate_swebench_tasks.py
-uv run python scripts/run_swebench.py --agent sgopal_agent --env-file ../590_agents/.env
-uv run python scripts/run_swebench.py --agent sgopal_agent `
-  --env-file ../590_agents/.env --n-tasks 5 --seed 590
-uv run python scripts/run_swebench.py --agent sgopal_agent `
-  --env-file ../590_agents/.env --difficulty easy
-uv run python scripts/run_swebench.py --source handwritten --agent sgopal_agent `
-  --env-file ../590_agents/.env
-```
-
-Omit `N_TASKS` / `--n-tasks` for every task in the chosen source/group. Random
-samples print their chosen task IDs; `SEED` / `--seed` defaults to 590 for a
-repeatable sample. Difficulty is based initially on the adapter's estimated fix
-time (`<15 min fix` = easy, `15 min - 1 hour` = medium, `1-4 hours` = hard) and
-is editable in [`benchmarks/swebench-difficulty.json`](../benchmarks/swebench-difficulty.json).
-The starting groups contain 40 easy, 58 medium, and 2 hard tasks. `handwritten-agent`
-runs all current tasks under `tasks/`. The default agent package is `../590_agents`;
-override with `--package-path` if your checkout is elsewhere. Use
-`--model openai/YOUR_DEPLOYMENT` to override its configured model. On Apple
-Silicon, add `--docker-platform linux/amd64`. To resume after Docker image
-failures, use Harbor's `uv run --locked harbor job resume --job-path jobs/<job>`
-from this repository; completed trials remain in the job.
-
-To continue an interrupted run, pass its existing job directory to the resume
-target. It keeps completed trials and retries work left in that job:
-
-```powershell
-make swebench-resume JOB_PATH=jobs/2026-12-02__11-44-34
-```

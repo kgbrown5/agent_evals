@@ -54,11 +54,25 @@ and full-suite commands, then inspect results and logs in Harbor's UI.
 The committed selection in `benchmarks/swebench-verified-100.json` is a
 repository-stratified 100-task sample with seed 590. It is not an official
 SWE-bench split. Report scores as **SWE-bench Verified 100 (COMP 590, seed 590)**.
-Generated Harbor task directories are local, ignored output. Generate them from
-the sibling `harbor-adapters` checkout and run a five-task smoke evaluation with:
+Generated Harbor task directories are local, ignored output. From the
+directory that contains `agent_evals/` and `590_agents/`, clone Harbor's adapters
+repository using the expected sibling directory name:
+
+```sh
+git clone https://github.com/harbor-framework/adapters.git harbor_adapters
+```
+
+Then return to `agent_evals/` and generate the committed 100-task selection:
+
+```sh
+make swebench-generate
+```
+
+The generator reads task IDs from `benchmarks/swebench-verified-100.json` and
+uses the `swebench` adapter under `../harbor_adapters/src/swebench` to create
+`datasets/swebench-verified-100/`. Run a five-task smoke evaluation with:
 
 ```powershell
-make swebench-generate
 # All SWEBench Tasks
 make swebench-agent AGENT=sgopal_agent ENV_FILE=../590_agents/.env
 # Random set of 5 SWEBench tasks
@@ -67,8 +81,6 @@ make swebench-agent AGENT=sgopal_agent ENV_FILE=../590_agents/.env N_TASKS=5 SEE
 make swebench-easy AGENT=sgopal_agent ENV_FILE=../590_agents/.env
 make swebench-medium AGENT=sgopal_agent ENV_FILE=../590_agents/.env
 make swebench-hard AGENT=sgopal_agent ENV_FILE=../590_agents/.env
-# Class eval tasks
-make handwritten-agent AGENT=sgopal_agent ENV_FILE=../590_agents/.env
 ```
 
 The scripts also run directly on Windows when GNU Make is unavailable:
@@ -80,23 +92,36 @@ uv run python scripts/run_swebench.py --agent sgopal_agent `
   --env-file ../590_agents/.env --n-tasks 5 --seed 590
 uv run python scripts/run_swebench.py --agent sgopal_agent `
   --env-file ../590_agents/.env --difficulty easy
-uv run python scripts/run_swebench.py --source handwritten --agent sgopal_agent `
-  --env-file ../590_agents/.env
+```
+
+To resume a run after an interruption, pass its existing job directory to the
+resume target. Harbor keeps completed trials and retries remaining work in that
+job:
+
+```powershell
+make swebench-resume JOB_PATH=jobs/<job-folder>
+```
+
+Use the job folder path printed by the runner or find it under `jobs/`. The folder
+contains the saved configuration and trial state. The equivalent direct Harbor
+command is:
+
+```powershell
+uv run --locked harbor job resume --job-path jobs/<job-folder>
 ```
 
 The default is all 100 SWE-bench tasks. `--n-tasks` takes a seeded random sample
-from the selected source/group; the chosen task IDs are printed before launch.
+from the selected difficulty group; the chosen task IDs are printed before launch.
 `--seed` defaults to 590, so repeating a sample with the same group, count, and
 seed selects the same tasks. Difficulty groups use the adapter's estimated fix
 time: `<15 min fix` → easy (40 tasks), `15 min - 1 hour` → medium (58), and
 `1-4 hours` → hard (2). You can edit the task ID lists in
 [`benchmarks/swebench-difficulty.json`](benchmarks/swebench-difficulty.json) to
-set your own categories. `handwritten-agent` runs every task under `tasks/`
-(currently 37). The runner defaults to `../590_agents`; specify
+set your own categories. The runner defaults to `../590_agents`; specify
 `--model openai/YOUR_DEPLOYMENT` to override the model configured in the agent
 environment. Set `--docker-platform linux/amd64` only on a host that needs x86_64
 emulation. Results are written to `jobs/` and can be opened with
-`uv run --locked harbor view jobs`.
+`uv run harbor view jobs`.
 
 The sibling project registers implementations under the shared `agents590` CLI.
 Check it out alongside this repository, or set `AGENTS_PROJECT` to its local path.
@@ -196,19 +221,6 @@ agent/model list; `--model` alone retains the YAML list.
 [`tasks/krisj_fix_add/`](tasks/krisj_fix_add/) is a minimal task that fixes a broken
 `add()` function. [`tasks/leoa_snake-to-camel/`](tasks/leoa_snake-to-camel/) tests
 renaming Python variables while preserving dictionary keys and behavior.
-[`tasks/leoa_duplicate-file/`](tasks/leoa_duplicate-file/) tests copying a file
-with the next unused version number. Browse [`tasks/`](tasks/) for the full
-collection; the runners discover additional tasks automatically.
-
-`tasks/yitsui_add-input-validation/` is Charlotte's input-validation task: add type
-checks to `add()` while preserving valid addition. It accepts integers and
-floats, rejects booleans and other types with `TypeError`, and grades behavior
-with pytest. Validate it without model calls:
-
-```sh
-make oracle TASKS=yitsui_add-input-validation
-make baseline TASKS=yitsui_add-input-validation
-```
 
 Expect oracle reward **1** and baseline reward **0**. Without `TASKS`, these
 targets run all tasks under `tasks/`.

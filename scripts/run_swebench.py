@@ -1,4 +1,4 @@
-"""Run handwritten or SWE-bench Harbor tasks with a local 590 agent."""
+"""Run SWE-bench Harbor tasks with a local 590 agent."""
 
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SWEBENCH_TASKS = PROJECT_ROOT / "datasets" / "swebench-verified-100"
-HANDWRITTEN_TASKS = PROJECT_ROOT / "tasks"
 DIFFICULTY_MANIFEST = PROJECT_ROOT / "benchmarks" / "swebench-difficulty.json"
 DEFAULT_AGENT_PROJECT = PROJECT_ROOT.parent / "590_agents"
 DIFFICULTIES = ("easy", "medium", "hard")
@@ -50,7 +49,6 @@ def choose_task_names(names: list[str], count: int | None, seed: int) -> list[st
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", choices=("swebench", "handwritten"), default="swebench")
     parser.add_argument("--difficulty", choices=DIFFICULTIES)
     parser.add_argument("--n-tasks", type=int, help="Randomly select this many matching tasks")
     parser.add_argument("--seed", type=int, default=590, help="Random sample seed (default: 590)")
@@ -89,19 +87,15 @@ def main() -> None:
         )
         return
 
-    if args.source == "handwritten" and args.difficulty:
-        parser.error("--difficulty applies only to the swebench source")
-    task_dir = (SWEBENCH_TASKS if args.source == "swebench" else HANDWRITTEN_TASKS).resolve()
+    task_dir = SWEBENCH_TASKS.resolve()
     if not task_dir.is_dir():
         parser.error(f"Task directory not found: {task_dir}")
     names = available_task_names(task_dir)
     if not names:
-        if args.source == "swebench":
-            parser.error(
-                "SWE-bench task folders are missing; run `make swebench-generate` first "
-                f"({task_dir})"
-            )
-        parser.error(f"No Harbor tasks found in {task_dir}")
+        parser.error(
+            "SWE-bench task folders are missing; run `make swebench-generate` first "
+            f"({task_dir})"
+        )
 
     if args.difficulty:
         groups = load_difficulty_groups(DIFFICULTY_MANIFEST)
@@ -158,7 +152,7 @@ def main() -> None:
     if args.print_config:
         command.append("--print-config")
 
-    group_label = args.difficulty or args.source
+    group_label = args.difficulty or "SWE-bench"
     print(f"Running {len(selected_names)} {group_label} task(s); sample seed={args.seed}")
     if args.n_tasks is not None:
         print("Selected tasks: " + ", ".join(selected_names))
