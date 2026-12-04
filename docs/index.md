@@ -10,7 +10,7 @@ How does adaptive multi-agent collaboration, in which a coding agent dynamically
 
 We hypothesize that adaptive multi-agent collaboration will outperform fixed multi-agent collaboration in task accuracy, output quality, and token efficiency.
 
-The original study is from is the paper [*MDAgents: An Adaptive Collaboration of LLMs for Medical Decision-Making*](experiment.md#citations) (a paper that is referenced in section 6.4.3 of the [*Agentic Reasoning*](experiment.md#citations) paper) which found that MDAgents achieved the highest accuracy on 7 of 10 medical benchmarks, outperforming approaches that always use a single agent or a fixed multi-agent setup.
+The original study is from is the paper [*MDAgents: An Adaptive Collaboration of LLMs for Medical Decision-Making*](https://arxiv.org/abs/2404.15155) (a paper that is referenced in section 6.4.3 of the [*Agentic Reasoning*](https://arxiv.org/pdf/2601.12538) paper) which found that MDAgents achieved the highest accuracy on 7 of 10 medical benchmarks, outperforming approaches that always use a single agent or a fixed multi-agent setup.
 
 While this evidence only addresses the accuracy of the task, we also believe this could extend to the quality of output for coding tasks. We believe that adaptive collaboration will also yield higher token efficiency than fixed multi-agent collaboration as agents will only be added as needed, therefore lowering token usage.
 
@@ -70,7 +70,7 @@ The adaptive agent’s flexibility sometimes led to a useful, targeted review, a
 
 #### Performance
 
-Both agents were tested on the same 58 tasks. Fixed scored **37/58 (0.638)** and adaptive **36/58 (0.621%)**, a one-task difference. Both passed 32 tasks and failed 17; on the remaining nine, fixed passed five that adaptive failed, and adaptive passed four that fixed failed. Fixed had no agent errors; adaptive had one.
+Both agents were tested on the same 58 tasks. Fixed scored **37/58 (0.638)** and adaptive **36/58 (0.621)**, a one-task difference. Both passed 32 tasks and failed 17; on the remaining nine, fixed passed five that adaptive failed, and adaptive passed four that fixed failed. Fixed had no agent errors; adaptive had one.
 
 Fixed used **47.3 million** input tokens plus **630,909** output tokens and adaptive used **36.0 million** input tokens plus **407,452** output tokens. In these runs, fixed was slightly more accurate and more resource-intensive; adaptive used fewer tokens but had one tool-limit error.
 
