@@ -110,7 +110,7 @@ Finally, our results show that accuracy alone doesn't tell the whole story. The 
 
 Next, we would try other ways for the agents to collaborate. In our current design, each collaborator starts with fresh context in an assigned role and reports only to the lead. A natural extension is to let collaborators exchange feedback with each other and revise their work over several rounds. We would also test on harder, multi-file tasks, which we had to limit because of long run times. Harder tasks would let us raise the agent cap and see whether larger teams help as task complexity grows.
 
-> Details on how to replicate this experiment can be found [here](https://github.com/kgbrown5/agent_evals/blob/main/docs/replicate-experiment.md)
+> Details on how to replicate this experiment can be found [here](replicate-experiment.md)
 
 ## Citations
 
